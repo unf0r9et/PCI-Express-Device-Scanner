@@ -1,7 +1,7 @@
 #include <errno.h>
 #include <stdio.h>
 #include <sys/io.h>
-#include "pci_c_header.h"
+#include "pci_compat.h"
 #include <string.h>
 
 
@@ -15,9 +15,9 @@ unsigned int pciReadConfigDword(unsigned char bus, unsigned char device, unsigne
 
 const char* findVendorName(unsigned short ven)
 {
-    for (int i = 0; i < PCI_VENTABLE_LEN; i++)
+        for (int i = 0; i < PCI_VENTABLE_LEN; i++)
         if (PciVenTable[i].VenId == ven)
-            return PciVenTable[i].VenFull;
+            return PciVenTable[i].VenShort;
     return "Unknown Vendor";
 }
 
@@ -58,8 +58,7 @@ int main()
 
                 if (vendor == 0xFFFF) continue;
 
-                unsigned int classData = pciReadConfigDword(bus, dev, func, 8);
-                unsigned char baseClass = (classData >> 24) & 0xFF;
+
                 const char *vendorName = findVendorName(vendor);
                 const char* deviceName = findDeviceName(vendor, device_id);
 
